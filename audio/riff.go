@@ -22,6 +22,7 @@ func ScanWAVChunks(r io.ReadSeeker) ([]WAVChunk, error) {
 	if err != nil {
 		return nil, fmt.Errorf("wav: seek to start: %w", err)
 	}
+
 	var header [12]byte
 	_, err = io.ReadFull(r, header[:])
 	if err != nil {
@@ -47,7 +48,6 @@ func ScanWAVChunks(r io.ReadSeeker) ([]WAVChunk, error) {
 		)
 	}
 	chunks := make([]WAVChunk, 0)
-
 	for {
 		current, err := r.Seek(0, io.SeekCurrent)
 		if err != nil {
@@ -56,17 +56,26 @@ func ScanWAVChunks(r io.ReadSeeker) ([]WAVChunk, error) {
 		if current == riffEnd {
 			break
 		}
-
 		var chunkHeader [8]byte
 		_, err = io.ReadFull(r, chunkHeader[:])
+
 		if err != nil {
 			return nil, err
 		}
 
-		_ = chunkHeader
-		break
+		id := string(chunkHeader[0:4])
+		size := binary.LittleEndian.Uint32(chunkHeader[4:8])
+		chunks = append(chunks, WAVChunk{
+			ID:           id,
+			HeaderOffset: current,
+			DataOffset:   current + 8,
+			Size:         size,
+		})
+		skip := int64(size) + int64(size&1)
+		_, err = r.Seek(skip, io.SeekCurrent)
+		if err != nil {
+			return nil, err
+		}
 	}
-
 	return chunks, nil
-
 }
