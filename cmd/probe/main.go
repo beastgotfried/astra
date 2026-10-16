@@ -24,6 +24,8 @@ func main() {
 		panic(err)
 	}
 
+	pcm, _ := audio.DecodeWAV(file)
+
 	fmt.Println("HEADER\tDATA\tID\tSIZE")
 	for _, chunk := range chunks {
 		fmt.Printf(
@@ -34,4 +36,12 @@ func main() {
 			chunk.Size,
 		)
 	}
+
+	fmt.Printf(
+		"\nrate=%d Hz channels=%d samples=%d duration=%.2f s\n",
+		pcm.SampleRate,
+		pcm.SourceChannels,
+		len(pcm.Samples),
+		pcm.Duration(),
+	)
 }
