@@ -25,6 +25,7 @@ func main() {
 	}
 
 	pcm, _ := audio.DecodeWAV(file)
+	resampled := audio.ResamplePCM(pcm, audio.TargetSampleRate)
 
 	fmt.Println("HEADER\tDATA\tID\tSIZE")
 	for _, chunk := range chunks {
@@ -43,5 +44,12 @@ func main() {
 		pcm.SourceChannels,
 		len(pcm.Samples),
 		pcm.Duration(),
+	)
+
+	fmt.Printf(
+		"resampled=%d Hz samples=%d duration=%.2f s\n",
+		resampled.SampleRate,
+		len(resampled.Samples),
+		resampled.Duration(),
 	)
 }
