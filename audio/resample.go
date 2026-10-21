@@ -3,6 +3,42 @@ package audio
 import "math"
 
 const TargetSampleRate = 8000
+const filterTaps = 63
+
+func lowPassKernel(sourceRate int, targetRate int) []float64 {
+	cutoff := 0.45 * float64(targetRate)
+	normalizedCutoff := cutoff / float64(sourceRate)
+
+	kernel := make([]float64, filterTaps)
+	center := float64(filterTaps-1) / 2
+	sum := 0.0
+
+	for i := range kernel {
+		x := float64(i) - center
+
+		if x == 0 {
+			kernel[i] = 2 * normalizedCutoff
+		} else {
+			kernel[i] = math.Sin(
+				2*math.Pi*normalizedCutoff*x,
+			) / (math.Pi * x)
+		}
+
+		window := 0.5 - 0.5*math.Cos(
+			2*math.Pi*float64(i)/
+				float64(filterTaps-1),
+		)
+
+		kernel[i] *= window
+		sum += kernel[i]
+	}
+
+	for i := range kernel {
+		kernel[i] /= sum
+	}
+
+	return kernel
+}
 
 func ResamplePCM(input *PCM, targetRate int) *PCM {
 	return &PCM{
@@ -25,7 +61,7 @@ func resampleLinear(
 		return nil
 	}
 
-	if sourceRate == targetRate {ex
+	if sourceRate == targetRate {
 		return append([]float64(nil), samples...)
 	}
 
