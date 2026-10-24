@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 
 	"shazam/audio"
@@ -52,4 +53,23 @@ func main() {
 		len(resampled.Samples),
 		resampled.Duration(),
 	)
+
+	fmt.Printf(
+		"input RMS=%.6f output RMS=%.6f\n",
+		rms(pcm.Samples),
+		rms(resampled.Samples),
+	)
+}
+
+func rms(samples []float64) float64 {
+	if len(samples) == 0 {
+		return 0
+	}
+
+	sum := 0.0
+	for _, sample := range samples {
+		sum += sample * sample
+	}
+
+	return math.Sqrt(sum / float64(len(samples)))
 }

@@ -41,11 +41,21 @@ func lowPassKernel(sourceRate int, targetRate int) []float64 {
 }
 
 func ResamplePCM(input *PCM, targetRate int) *PCM {
+	samples := input.Samples
+
+	if input.SampleRate > targetRate {
+		kernel := lowPassKernel(
+			input.SampleRate,
+			targetRate,
+		)
+		samples = applyFIR(samples, kernel)
+	}
+
 	return &PCM{
 		SampleRate:     targetRate,
 		SourceChannels: input.SourceChannels,
 		Samples: resampleLinear(
-			input.Samples,
+			samples,
 			input.SampleRate,
 			targetRate,
 		),
@@ -88,5 +98,21 @@ func resampleLinear(
 			samples[left+1]*fraction
 	}
 
+	return output
+}
+func applyFIR(samples []float64, kernel []float64) []float64 {
+	output := make([]float64, len(samples))
+	half := len(kernel) / 2
+	for i := range output {
+		sum := 0.0
+		for j := range kernel {
+			sourceIndex := i + j - half
+			if sourceIndex < 0 || sourceIndex >= len(samples) {
+				continue
+			}
+			sum += samples[sourceIndex] * kernel[j]
+		}
+		output[i] = sum
+	}
 	return output
 }
