@@ -27,7 +27,7 @@ func hannWindow(size int) []float64 { //creates a hann window between each of 2 
 	return window
 }
 
-func fftMagnitudes(frame []float64) []float64 { //normalizes the samples to create a frequency bin for like 1024/2 
+func fftMagnitudes(frame []float64) []float64 { //normalizes the samples to create a frequency bin for like 1024/2
 	fft := fourier.NewFFT(len(frame))
 	coefficients := fft.Coefficients(nil, frame)
 	magnitudes := make([]float64, len(coefficients))
@@ -36,4 +36,33 @@ func fftMagnitudes(frame []float64) []float64 { //normalizes the samples to crea
 		magnitudes[i] = math.Hypot(real(coefficient), imag(coefficient))
 	}
 	return magnitudes
+}
+
+func countFrames(sampleCount int) int {
+	if sampleCount < frameSize {
+		return 0
+	}
+	return 1 + (sampleCount-frameSize)/hopSize
+}
+
+func BuildSpectrogram(pcm *PCM) *Spectrogram {
+	frameCount := countFrames(len(pcm.Samples))
+	window := hannWindow(frameSize)
+	frame := make([]float64, frameSize)
+	magnitudes := make([][]float64, frameCount)
+	for i := range magnitudes {
+		start := i * hopSize
+		for j := range frame {
+			frame[j] = pcm.Samples[start+j] * window[j]
+		}
+		magnitudes[i] = fftMagnitudes(frame)
+	}
+	return &Spectrogram{
+		SampleRate: pcm.SampleRate,
+		FrameSize:  frameSize,
+		HopSize:    hopSize,
+		FrameCount: frameCount,
+		BinCount:   frameSize/2 + 1,
+		Magnitudes: magnitudes,
+	}
 }
