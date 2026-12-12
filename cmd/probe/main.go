@@ -94,6 +94,18 @@ func main() {
 		hashes[0].Value,
 		hashes[0].AnchorTime,
 	)
+
+	db := audio.NewDatabase()
+	db.AddTrack(1, hashes)
+
+	result := db.Match(hashes)
+
+	fmt.Printf(
+		"match track=%d score=%d offset=%d\n",
+		result.TrackID,
+		result.Score,
+		result.Offset,
+	)
 }
 
 func rms(samples []float64) float64 {
