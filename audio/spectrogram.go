@@ -66,3 +66,6 @@ func BuildSpectrogram(pcm *PCM) *Spectrogram {
 		Magnitudes: magnitudes,
 	}
 }
+func (s *Spectrogram) BinFrequency(bin int) float64 {
+	return float64(bin) * float64(s.SampleRate) / float64(s.FrameSize)
+}

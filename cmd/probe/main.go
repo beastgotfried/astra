@@ -59,6 +59,32 @@ func main() {
 		rms(pcm.Samples),
 		rms(resampled.Samples),
 	)
+
+	spec := audio.BuildSpectrogram(resampled)
+	bestBin := maxBin(spec.Magnitudes[0])
+
+	fmt.Printf(
+		"spectrogram frames=%d bins=%d peakBin=%d peakFreq=%.1f Hz\n",
+		spec.FrameCount,
+		spec.BinCount,
+		bestBin,
+		spec.BinFrequency(bestBin),
+	)
+	peaks := audio.FindPeaks(spec)
+
+	strongest := peaks[0]
+	for _, peak := range peaks[1:] {
+		if peak.Magnitude > strongest.Magnitude {
+			strongest = peak
+		}
+	}
+
+	fmt.Printf(
+		"peaks=%d strongestFrame=%d strongestFreq=%.1f Hz\n",
+		len(peaks),
+		strongest.Frame,
+		spec.BinFrequency(strongest.Bin),
+	)
 }
 
 func rms(samples []float64) float64 {
@@ -72,4 +98,14 @@ func rms(samples []float64) float64 {
 	}
 
 	return math.Sqrt(sum / float64(len(samples)))
+}
+
+func maxBin(magnitudes []float64) int {
+	bestBin := 0
+	for i := 1; i < len(magnitudes); i++ {
+		if magnitudes[i] > magnitudes[bestBin] {
+			bestBin = i
+		}
+	}
+	return bestBin
 }
