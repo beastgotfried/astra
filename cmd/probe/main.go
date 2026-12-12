@@ -85,6 +85,15 @@ func main() {
 		strongest.Frame,
 		spec.BinFrequency(strongest.Bin),
 	)
+
+	hashes := audio.GenerateHashes(peaks)
+
+	fmt.Printf(
+		"hashes=%d firstValue=%d firstAnchorFrame=%d\n",
+		len(hashes),
+		hashes[0].Value,
+		hashes[0].AnchorTime,
+	)
 }
 
 func rms(samples []float64) float64 {
