@@ -106,6 +106,26 @@ func main() {
 		result.Score,
 		result.Offset,
 	)
+
+	const shiftSamples = 4096 // 8 frames × 512 samples
+
+	shifted := &audio.PCM{
+		SampleRate: resampled.SampleRate,
+		Samples:    resampled.Samples[shiftSamples:],
+	}
+
+	shiftedSpec := audio.BuildSpectrogram(shifted)
+	shiftedPeaks := audio.FindPeaks(shiftedSpec)
+	shiftedHashes := audio.GenerateHashes(shiftedPeaks)
+
+	shiftedMatch := db.Match(shiftedHashes)
+
+	fmt.Printf(
+		"shifted match track=%d score=%d offset=%d\n",
+		shiftedMatch.TrackID,
+		shiftedMatch.Score,
+		shiftedMatch.Offset,
+	)
 }
 
 func rms(samples []float64) float64 {
