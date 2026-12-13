@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"shazam/audio"
+	"astra/audio"
 )
 
 func fingerprint(path string) []audio.Hash {

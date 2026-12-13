@@ -5,7 +5,7 @@ import (
 	"math"
 	"os"
 
-	"shazam/audio"
+	"astra/audio"
 )
 
 func main() {

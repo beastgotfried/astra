@@ -1,4 +1,4 @@
-module shazam
+module astra
 
 go 1.27.1
 

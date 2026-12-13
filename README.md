@@ -1,10 +1,35 @@
-# Shitzam
+## Waveform
 
-A Go audio fingerprinting project based on the Shazam research paper.
+![Waveform](docs/images/waveform.png)
 
-## Current progress
+## Hann window
 
-- RIFF scanner complete.
-- 16-bit PCM WAV decoder complete.
-- 8 kHz resampler complete.
-- Spectrogram stage next.
+![Hann window](docs/images/hann-window.png)
+
+## FFT of one frame
+
+![FFT of one frame](docs/images/fft-frame.png)
+
+## Frequency bins in one frame
+
+![Frequency bins in one frame](docs/images/frame-bins.png)
+
+## Spectrogram with selected peaks
+
+![Spectrogram with selected peaks](docs/images/spectrogram-peaks.png)
+
+## Constellation map
+
+![Constellation map](docs/images/constellation.png)
+
+## Anchor-target pairs
+
+![Anchor-target pairs](docs/images/anchor-pairs.png)
+
+## Fan-out 1
+
+![Fan-out 1](docs/images/anchor-pairs-fanout1.png)
+
+## Fan-out 10
+
+![Fan-out 10](docs/images/anchor-pairs-fanout10.png)
